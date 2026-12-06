@@ -29,7 +29,8 @@ I am a Human Biology major at UC San Diego. This portfolio contains my coursewor
 - [Class 19: Pertussis and the CMI-PB Project](https://ccastellanosante-arch.github.io/bimm143/Class19.html)
 ## Projects
 
-- [Find a Gene Project](https://github.com/ccastellanosante-arch/bimm143/tree/main/Find_A_Gene)
+- [Find a Gene Project – Complete Report (PDF)](https://ccastellanosante-arch.github.io/bimm143/Find_A_Gene/BIMM143_Find_A_Gene_Crystal_Castellanos_Ante.pdf)
+- [Find a Gene Project – Markdown Version](https://ccastellanosante-arch.github.io/bimm143/Find_A_Gene/Find_A_Gene.html)
 
 ## GitHub Repository
 
