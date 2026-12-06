@@ -21,13 +21,12 @@ I am a Human Biology major at UC San Diego. This portfolio contains my coursewor
 - [Class 9](https://ccastellanosante-arch.github.io/bimm143/Class09/Class09.html)
 - [Class 10](https://ccastellanosante-arch.github.io/bimm143/Class10/Class10.html)
 - [Class 11](Class11/Class11.html)
-- [Class 12: RNA-Seq Analysis](Class%2012%3A%20RNA-Seq%20Analysis%20-%20Class12.pdf)
-- [Class 13: Pathway Analysis](Class013/Class13.pdf)
-- [Class 15: Essential UNIX for Bioinformatics](https://github.com/ccastellanosante-arch/bimm143/blob/main/class15/class15.md)
-- [Class 16: Extra Lab](https://github.com/ccastellanosante-arch/bimm143/blob/main/class16_extra/class16_extra.md)
-- [Class 17](https://github.com/ccastellanosante-arch/bimm143/blob/main/class17/class17.md)
-- [Class 19: Pertussis and the CMI-PB Project](https://github.com/ccastellanosante-arch/bimm143/blob/main/Class19.md)
-
+- [Class 12: RNA-Seq Analysis](https://ccastellanosante-arch.github.io/bimm143/Class12_files/Class12.html)
+- [Class 13: Pathway Analysis](https://ccastellanosante-arch.github.io/bimm143/Class13/Class13.html)
+- [Class 15: Essential UNIX for Bioinformatics](https://ccastellanosante-arch.github.io/bimm143/class15/class15.html)
+- [Class 16: Extra Lab](https://ccastellanosante-arch.github.io/bimm143/class16_extra/class16_extra.html)
+- [Class 17](https://ccastellanosante-arch.github.io/bimm143/class17/class17.html)
+- [Class 19: Pertussis and the CMI-PB Project](https://ccastellanosante-arch.github.io/bimm143/Class19.html)
 ## Projects
 
 - [Find a Gene Project](https://github.com/ccastellanosante-arch/bimm143/tree/main/Find_A_Gene)
