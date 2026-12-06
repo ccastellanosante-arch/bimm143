@@ -1,0 +1,329 @@
+---
+title: "Class 12: RNA-Seq Analysis"
+format: gfm
+toc: TRUE
+---
+
+## Importing countData and colData
+
+```{r}
+counts <- read.csv("airway_scaledcounts.csv", row.names=1)
+metadata <- read.csv("airway_metadata.csv")
+
+head(counts)
+head(metadata)
+```
+
+>**Q1.** How many genes are in this dataset?
+
+```{r}
+nrow(counts)
+```
+
+There are 38,694 genes in this dataset.
+
+>**Q2.** How many 'control' cell lines do we have?
+
+```{r}
+table(metadata$dex)
+```
+
+There are 4 control cell lines.
+
+## Toy Differential Gene Expression
+
+```{r}
+control <- metadata[metadata[,"dex"]=="control",]
+control.counts <- counts[,control$id]
+control.mean <- rowSums(control.counts)/4
+
+head(control.mean)
+```
+
+> **Q3.** How would you make the above code in either approach more robust? Is there a function that could help here?
+
+We could use `nrow(control)` instead of dividing by 4 so the code still works if the number of control samples changes.
+
+```{r}
+control.mean <- rowSums(control.counts)/nrow(control)
+head(control.mean)
+```
+
+> **Q4.** Follow the same procedure for the treated samples (i.e. calculate the mean per gene across drug treated samples and assign to a labeled vector called `treated.mean`).
+
+```{r}
+treated <- metadata[metadata[,"dex"]=="treated",]
+treated.counts <- counts[,treated$id]
+treated.mean <- rowSums(treated.counts)/nrow(treated)
+
+head(treated.mean)
+```
+
+```{r}
+meancounts <- data.frame(control.mean, treated.mean)
+colSums(meancounts)
+```
+
+> **Q5 (a).** Create a scatter plot showing the mean of the treated samples against the mean of the control samples.
+
+```{r}
+plot(meancounts$control.mean, meancounts$treated.mean,
+     xlab="Control",
+     ylab="Treated")
+```
+
+> **Q5 (b).** You could also use the ggplot2 package to make this figure. What geom_?() function would you use for this plot?
+
+We would use `geom_point()` to create a scatter plot.
+
+```{r}
+library(ggplot2)
+
+ggplot(meancounts) +
+  aes(x=control.mean, y=treated.mean) +
+  geom_point()
+```
+
+> **Q6.** Try plotting both axes on a log scale. What is the argument to plot() that allows you to do this?
+
+We can use `log="xy"` to put both axes on a logarithmic scale.
+
+```{r}
+plot(meancounts$control.mean, meancounts$treated.mean,
+     log="xy",
+     xlab="log Control",
+     ylab="log Treated")
+```
+
+## Filtering Genes with Zero Expression
+
+```{r}
+meancounts$log2fc <- log2(meancounts$treated.mean / meancounts$control.mean)
+head(meancounts)
+
+zero.vals <- which(meancounts[,1:2] == 0, arr.ind=TRUE)
+to.rm <- unique(zero.vals[,1])
+mycounts <- meancounts[-to.rm,]
+
+head(mycounts)
+```
+
+> **Q7.** What is the purpose of the arr.ind argument in the which() function call above? Why would we then take the first column of the output and need to call the unique() function?
+
+The `arr.ind=TRUE` argument gives us the row and column positions of the zero values. We take the first column to find which rows contain zeros, and `unique()` makes sure we don't remove the same row more than once.
+
+## Identifying Differentially Expressed Genes
+
+```{r}
+up.ind <- mycounts$log2fc > 2
+down.ind <- mycounts$log2fc < (-2)
+```
+
+> **Q8.** Using the up.ind vector above, can you determine how many up-regulated genes we have at the greater than 2 fc level?
+
+```{r}
+sum(up.ind)
+```
+
+> **Q9.** Using the down.ind vector above, can you determine how many down-regulated genes we have at the greater than 2 fc level?
+
+```{r}
+sum(down.ind)
+```
+
+> **Q10.** Do you trust these results? Why or why not?
+
+Not completely, because we only compared raw counts without normalizing the data or testing whether the differences are statistically significant.
+
+## Setting Up DESeq2
+
+First, we will create a DESeqDataSet using our count data, metadata, and treatment groups.
+
+```{r}
+#| message: false
+#| warning: false
+
+library(DESeq2)
+
+dds <- DESeqDataSetFromMatrix(countData=counts,
+                             colData=metadata,
+                             design=~dex)
+
+dds
+```
+
+## Principal Component Analysis (PCA)
+
+We will use PCA to see how the control and treated samples differ.
+
+```{r}
+vsd <- vst(dds, blind=FALSE)
+
+plotPCA(vsd, intgroup=c("dex"))
+```
+
+### PCA Plot Using ggplot2
+
+```{r}
+pcaData <- plotPCA(vsd, intgroup=c("dex"), returnData=TRUE)
+head(pcaData)
+
+percentVar <- round(100 * attr(pcaData, "percentVar"))
+
+ggplot(pcaData) +
+  aes(x=PC1, y=PC2, color=dex) +
+  geom_point(size=3) +
+  xlab(paste0("PC1: ", percentVar[1], "% variance")) +
+  ylab(paste0("PC2: ", percentVar[2], "% variance")) +
+  coord_fixed() +
+  theme_bw()
+```
+
+## DESeq Analysis
+
+First, we will run the DESeq2 analysis to identify differentially expressed genes.
+
+```{r}
+dds <- DESeq(dds)
+```
+
+## Getting Results
+
+```{r}
+res <- results(dds)
+res
+```
+
+We can summarize the results to see how many genes are upregulated and downregulated.
+
+```{r}
+summary(res)
+```
+
+## Adjusting the P-Value Cutoff
+
+We will use an adjusted p-value cutoff of 0.05 instead of the default 0.1.
+
+```{r}
+res05 <- results(dds, alpha=0.05)
+summary(res05)
+```
+## Adding Annotation Data
+
+```{r}
+library(AnnotationDbi)
+library(org.Hs.eg.db)
+
+columns(org.Hs.eg.db)
+```
+
+First, we will add gene symbols to our results.
+
+```{r}
+res$symbol <- mapIds(org.Hs.eg.db,
+                     keys=row.names(res),
+                     keytype="ENSEMBL",
+                     column="SYMBOL",
+                     multiVals="first")
+
+head(res)
+```
+
+> **Q11.** Run the mapIds() function two more times to add the Entrez ID and UniProt accession and GENENAME as new columns called res$entrez, res$uniprot and res$genename.
+
+```{r}
+res$entrez <- mapIds(org.Hs.eg.db,
+                     keys=row.names(res),
+                     keytype="ENSEMBL",
+                     column="ENTREZID",
+                     multiVals="first")
+
+res$uniprot <- mapIds(org.Hs.eg.db,
+                      keys=row.names(res),
+                      keytype="ENSEMBL",
+                      column="UNIPROT",
+                      multiVals="first")
+
+res$genename <- mapIds(org.Hs.eg.db,
+                       keys=row.names(res),
+                       keytype="ENSEMBL",
+                       column="GENENAME",
+                       multiVals="first")
+
+head(res)
+```
+
+## Ordering and Saving Results
+
+```{r}
+ord <- order(res$padj)
+
+head(res[ord,])
+
+write.csv(res[ord,], "deseq_results.csv")
+```
+
+## Data Visualization
+
+### Volcano Plots
+
+First, we will create a basic volcano plot showing gene expression changes.
+
+```{r}
+plot(res$log2FoldChange, -log(res$padj),
+     xlab="Log2(FoldChange)",
+     ylab="-Log(P-value)")
+```
+
+### Adding Cutoff Lines
+
+```{r}
+plot(res$log2FoldChange, -log(res$padj),
+     ylab="-Log(P-value)",
+     xlab="Log2(FoldChange)")
+
+abline(v=c(-2,2), col="darkgray", lty=2)
+abline(h=-log(0.05), col="darkgray", lty=2)
+```
+
+### Adding Colors
+
+```{r}
+mycols <- rep("gray", nrow(res))
+
+mycols[abs(res$log2FoldChange) > 2] <- "red"
+
+inds <- (res$padj < 0.01) & (abs(res$log2FoldChange) > 2)
+mycols[which(inds)] <- "blue"
+
+plot(res$log2FoldChange, -log(res$padj),
+     col=mycols,
+     ylab="-Log(P-value)",
+     xlab="Log2(FoldChange)")
+
+abline(v=c(-2,2), col="gray", lty=2)
+abline(h=-log(0.1), col="gray", lty=2)
+```
+
+### EnhancedVolcano Plot
+
+```{r}
+#| message: false
+#| warning: false
+#| fig-height: 7
+#| fig-width: 9
+
+library(EnhancedVolcano)
+
+x <- as.data.frame(res)
+
+EnhancedVolcano(x,
+                lab=x$symbol,
+                x="log2FoldChange",
+                y="pvalue",
+                title="Volcano Plot",
+                subtitle="DESeq2 Analysis",
+                drawConnectors=TRUE,
+                max.overlaps=10)
+```
+
