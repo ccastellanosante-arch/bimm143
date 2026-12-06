@@ -13,7 +13,7 @@ I am a Human Biology major at UC San Diego. This portfolio contains my coursewor
 - [Class 2](lab02.pdf)
 - [Class 3](lab03.pdf)
 - [Class 4](https://github.com/ccastellanosante-arch/bimm143/blob/main/Class%2004%20/08/class04.pdf)
-- [Class 5](Class05/Class05.html)
+- [Class 5](https://ccastellanosante-arch.github.io/bimm143/Class05/Class05.html)
 - [Class 6](https://github.com/ccastellanosante-arch/bimm143/blob/main/Class06/class06.md)
 - [Class 7](Class07%20-%20Class07.pdf)
 - [Class 8](https://github.com/ccastellanosante-arch/bimm143/tree/main/Class08/Class08)
