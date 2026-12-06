@@ -18,7 +18,7 @@ I am a Human Biology major at UC San Diego. This portfolio contains my coursewor
 - [Class 6 Homework](https://ccastellanosante-arch.github.io/bimm143/Class06/Class06HW/Class06HW.html)
 - [Class 7](https://ccastellanosante-arch.github.io/bimm143/Class07/Class07.html)
 - [Class 8](https://ccastellanosante-arch.github.io/bimm143/Class08/Class08/Class08.html)
-- [Class 9](Class09%20-%20Class09.pdf)
+- [Class 9](https://ccastellanosante-arch.github.io/bimm143/Class09/Class09.html)
 - [Class 10](https://github.com/ccastellanosante-arch/bimm143/blob/main/Class10/Class10.md)
 - [Class 11](Class11/Class11.html)
 - [Class 12: RNA-Seq Analysis](Class%2012%3A%20RNA-Seq%20Analysis%20-%20Class12.pdf)
